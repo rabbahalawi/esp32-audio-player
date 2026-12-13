@@ -136,7 +136,20 @@ Embedded audio devices require deterministic user input handling, reliable seria
 | **UART Driver** (`UART_NUM_2`) | `9600` baud, 8N1, `3000 ms` boot delay, `40 ms` inter-command gap | Sends 10-byte DFPlayer packets (`0x7E ... CHK_H CHK_L 0xEF`) |
 | **I2C Master** (`I2C_NUM_0`) | `100 kHz`, address `0x3C` | Sends SSD1306 init commands and flushes the `1024`-byte framebuffer |
 
-### 5.2 User Interface & Audio Commands
+ ### 5.2 Modules
+
+| File | Purpose |
+|---|---|
+| `CMakeLists.txt` | Registers all modular C source files with ESP-IDF |
+| `main.c` | `app_main()`: creates `event_queue`, initializes modules, runs the event loop |
+| `app_config.h` | Pin assignments, UART/I2C settings, debounce/double-click timings, volume defaults |
+| `app_types.h` | Shared types (`app_event_t`, `player_state_t`) |
+| `oled_ssd1306.c` / `.h` | I2C0 setup, SSD1306 commands, 1024-byte framebuffer, `8×8` font, `oled_draw_ui()` |
+| `dfplayer.c` / `.h` | UART2 (`9600` baud) driver and 10-byte packet commands (`play`, `pause`, `resume`, `volume`) |
+| `buttons.c` / `.h` | GPIO pull-up inputs, falling-edge ISR (`50 ms` debounce), `350 ms` double-click timer |
+| `player.c` / `.h` | Playlist & volume state machine, track list, wrap-around, and mute/unmute logic |
+
+### 5.3 User Interface & Audio Commands
 - **Framebuffer (`framebuffer[1024]`):** Renders the mode header (`MODE: [PLAYLIST]` or `MODE: [VOLUME]`), centered track title (`2×` scale if ≤ 8 characters, `1×` otherwise), `Status: Playing` / `Paused`, and a volume progress bar (`0`–`30` or `MUTE`).
 - **DFPlayer Commands Used:**
   - `0x06` (`CMD_SET_VOLUME`): Sets volume (`0`–`30`, default `12`).
@@ -224,7 +237,17 @@ esp32-audio-player/
 ├── README.md
 └── src/
     ├── CMakeLists.txt
-    └── main.c
+    ├── app_config.h
+    ├── app_types.h
+    ├── buttons.c
+    ├── buttons.h
+    ├── dfplayer.c
+    ├── dfplayer.h
+    ├── main.c
+    ├── oled_ssd1306.c
+    ├── oled_ssd1306.h
+    ├── player.c
+    └── player.h
 ```
 
 ---
